@@ -764,11 +764,6 @@ const UNIT_PRICE = 12000;
 function formatFCFA(amount){return amount.toLocaleString('en-US')+' FCFA';}
 function addToCart(index) {
  if(index!==currentModelIndex) selectModel(index);
- // Événement Meta déclenché uniquement lorsqu'un visiteur ajoute réellement un article.
- if (typeof window.fbq === 'function') {
-   const addedModel = productModels[index];
-   window.fbq('track', 'AddToCart', {content_name: addedModel.name, content_type: 'product', value: addedModel.price, currency: 'XOF'});
- }
  const imageIndex=index===currentModelIndex?currentImageIndex:0;
  if (!hasUsedAddToCart) {
   hasUsedAddToCart = true;
