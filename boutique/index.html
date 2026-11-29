@@ -1029,76 +1029,58 @@ const message =
 const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`;
 document.getElementById('modal-wa-redirect').href = whatsappUrl;
 
-// Ouvrir une fenêtre pendant le clic utilisateur : évite le blocage des pop-ups
-// sur les navigateurs mobiles après une opération asynchrone.
+// Ouvrir WhatsApp immédiatement, sans attendre Supabase.
+// L'ouverture se fait directement pendant le clic pour éviter le blocage des pop-ups.
 let whatsappWindow = null;
-try { whatsappWindow = window.open('about:blank', '_blank'); } catch (e) {}
-
-submitButton.disabled = true;
-submitButton.classList.add('opacity-60', 'cursor-wait');
-submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xl"></i><span>Préparation de votre commande...</span>';
-
-let savedInDatabase = false;
-let databaseError = null;
 try {
-  const orderItems = cart.map(item => ({
-    name: productModels[item.index].name,
-    model: productModels[item.index].name,
-    color: currentVariantName(productModels[item.index],item.imageIndex || 0),
-    image: modelImage(productModels[item.index],item.imageIndex || 0),
-    quantity: item.qty,
-    unit_price: productModels[item.index].price,
-    subtotal: productModels[item.index].price * item.qty
-  }));
-
-  if (!window.supabaseClient) throw new Error('Connexion à la base de données indisponible.');
-  const { error } = await window.supabaseClient
-    .from('orders')
-    .insert([{
-      reference,
-      customer_name: fullName,
-      whatsapp,
-      city,
-      district: quartier,
-      shipping_mode: isExpedition ? 'expedition' : 'livraison',
-      shipping_label: deliveryText,
-      delivery_fee: null,
-      subtotal,
-      total: subtotal,
-      quantity: totalQty,
-      items: orderItems,
-      status: 'À confirmer',
-      source: 'storefront'
-    }]);
-
-  if (error) throw error;
-  savedInDatabase = true;
-} catch (error) {
-  databaseError = error;
-  console.error('Erreur enregistrement commande Supabase :', error);
+  whatsappWindow = window.open(whatsappUrl, '_blank');
+} catch (e) {
+  console.warn('Ouverture WhatsApp :', e);
 }
-
-// Ouvrir WhatsApp même si Supabase rencontre une panne ou un délai réseau.
-// Si l'enregistrement échoue, la commande sera reçue sur WhatsApp mais ne figurera
-// pas automatiquement dans le tableau de bord : l'avertissement le précise.
-if (whatsappWindow && !whatsappWindow.closed) {
-  whatsappWindow.location.href = whatsappUrl;
-} else {
+if (!whatsappWindow) {
+  // Si le navigateur bloque le nouvel onglet, ouvrir WhatsApp dans l'onglet actuel.
   window.location.href = whatsappUrl;
 }
 
-if (!savedInDatabase) {
-  const toast = document.getElementById('toast-notification');
-  const detail = databaseError?.message || databaseError?.details || 'Erreur inconnue';
-  toast.textContent = `WhatsApp ouvert. Attention : commande non enregistrée dans le tableau de bord (${detail}).`;
-  toast.classList.remove('hidden', 'bg-red-700');
-  toast.classList.add('bg-amber-600');
-  setTimeout(() => {
-    toast.classList.add('hidden');
-    toast.classList.remove('bg-amber-600');
-    toast.textContent = 'Merci pour votre inscription à notre newsletter !';
-  }, 12000);
-}
+// Enregistrer la commande en arrière-plan : une erreur Supabase ne bloque jamais WhatsApp.
+void (async () => {
+  try {
+    const orderItems = cart.map(item => ({
+      name: productModels[item.index].name,
+      model: productModels[item.index].name,
+      color: currentVariantName(productModels[item.index], item.imageIndex || 0),
+      image: modelImage(productModels[item.index], item.imageIndex || 0),
+      quantity: item.qty,
+      unit_price: productModels[item.index].price,
+      subtotal: productModels[item.index].price * item.qty
+    }));
+
+    if (!window.supabaseClient) throw new Error('Connexion à la base de données indisponible.');
+    const { error } = await window.supabaseClient
+      .from('orders')
+      .insert([{
+        reference,
+        customer_name: fullName,
+        whatsapp,
+        city,
+        district: quartier,
+        shipping_mode: isExpedition ? 'expedition' : 'livraison',
+        shipping_label: deliveryText,
+        delivery_fee: null,
+        subtotal,
+        total: subtotal,
+        quantity: totalQty,
+        items: orderItems,
+        status: 'À confirmer',
+        source: 'storefront'
+      }]);
+
+    if (error) throw error;
+    console.log('Commande enregistrée dans le tableau de bord :', reference);
+  } catch (error) {
+    console.error('Commande envoyée sur WhatsApp, mais non enregistrée dans Supabase :', error);
+  }
+})();
 
 // Préparer le récapitulatif affiché sur la boutique.
 document.getElementById('modal-customer-name').textContent = fullName;
