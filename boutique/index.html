@@ -71,6 +71,7 @@ scrollbar-width: none;
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
   // Connexion Supabase de la boutique Ibrahim Accessoires.
   // L'instance est placée sur window pour éviter les erreurs de portée/initialisation.
@@ -352,13 +353,13 @@ JE SUIS PRÊT POUR ME FAIRE LIVRER
 </span>
 </label>
 <p id="readyCheckError" class="hidden text-xs font-bold text-red-600 text-center">
-<i class="fa-solid fa-hand-pointer mr-1"></i> Cochez d'abord « Je suis prêt pour me faire livrer » pour confirmer sur WhatsApp.
+<i class="fa-solid fa-hand-pointer mr-1"></i> Cochez d'abord « Je suis prêt pour me faire livrer » pour confirmer votre commande.
 </p>
 </div>
 <button type="submit"
 class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] animate-cta text-white font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition">
-<i class="fa-brands fa-whatsapp text-xl"></i>
-<span>Confirmer la commande sur WhatsApp</span>
+<i class="fa-solid fa-check text-xl"></i>
+<span>Confirmer ma commande</span>
 </button>
 </form>
 </section>
@@ -576,39 +577,41 @@ class="fixed bottom-20 right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-[#25D366] te
 <div class="max-w-xl mx-auto">
 <button onclick="scrollToForm()"
 class="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition">
-<i class="fa-brands fa-whatsapp text-xl"></i>
-<span>Confirmer la commande sur WhatsApp</span>
+<i class="fa-solid fa-cart-shopping text-xl"></i>
+<span>Commander maintenant</span>
 </button>
 </div>
 </div>
-<div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 transform transition-all">
-<div class="w-16 h-16 rounded-full bg-green-100 text-green-600 mx-auto flex items-center justify-center text-3xl">
-<i class="fa-solid fa-circle-check"></i>
-</div>
-<h3 class="text-xl font-extrabold text-slate-900">Commande Validée avec Succès !</h3>
-<p class="text-sm text-slate-600 leading-relaxed">
-Merci <strong id="modal-customer-name" class="text-slate-900"></strong> ! Votre commande de <strong id="modal-qty-text" class="text-slate-900">1 montre</strong> (<strong id="modal-model-text" class="text-slate-900">Vert & Jaune</strong>) d'un total de <strong id="modal-total-text" class="text-green-700">12,000 FCFA</strong> a bien été enregistrée.
-</p>
-<div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-left space-y-1.5 text-slate-700">
-<p><i class="fa-brands fa-whatsapp text-green-600 mr-1.5"></i> <strong>WhatsApp :</strong> <span id="modal-whatsapp"></span></p>
-<p><i class="fa-solid fa-location-dot text-blue-600 mr-1.5"></i> <strong>Livraison :</strong> <span id="modal-city"></span></p>
-<p><i class="fa-solid fa-hand-holding-dollar text-amber-600 mr-1.5"></i> <strong>Paiement :</strong> En espèces à la livraison (Gratuit)</p>
-</div>
-<p class="text-xs text-slate-500">
-Un agent va vous contacter sur WhatsApp dans quelques instants pour fixer l'heure de livraison.
-</p>
-<div class="flex flex-col sm:flex-row gap-2 pt-2">
-<a id="modal-wa-redirect" href="#" target="_blank" rel="noopener noreferrer"
-class="flex-1 py-2.5 px-4 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:bg-[#1ebe5d] transition flex items-center justify-center gap-2">
-<i class="fa-brands fa-whatsapp text-base"></i> Ouvrir WhatsApp
-</a>
-<button type="button" onclick="closeOrderModal()"
-class="py-2.5 px-4 rounded-xl border border-gray-300 text-slate-700 font-semibold text-sm hover:bg-gray-100 transition">
-Fermer
-</button>
-</div>
-</div>
+<div id="order-modal" class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto p-4 bg-black/70 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 my-auto">
+    <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 mx-auto flex items-center justify-center text-3xl">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h3 class="text-2xl font-extrabold text-slate-900">Merci pour votre commande !</h3>
+    <p class="text-sm text-slate-600 leading-relaxed">
+      Bonjour <strong id="modal-customer-name" class="text-slate-900"></strong>, votre commande a bien été enregistrée.
+    </p>
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-left space-y-2 text-slate-700">
+      <p><strong>Référence :</strong> <span id="modal-reference"></span></p>
+      <p><strong>Articles :</strong> <span id="modal-qty-text"></span></p>
+      <p><strong>Modèle(s) :</strong> <span id="modal-model-text"></span></p>
+      <p><strong>Téléphone :</strong> <span id="modal-whatsapp"></span></p>
+      <p><strong>Livraison :</strong> <span id="modal-city"></span></p>
+      <p><strong>Total :</strong> <span id="modal-total-text" class="font-extrabold text-green-700"></span></p>
+      <p><strong>Paiement :</strong> En espèces à la livraison</p>
+    </div>
+    <p id="order-email-status" class="text-xs text-slate-500">
+      Votre commande est enregistrée. Notre équipe vous contactera pour confirmer la livraison.
+    </p>
+    <div class="flex flex-col gap-2 pt-2">
+      <button type="button" onclick="downloadOrderReceipt()" class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-file-pdf"></i> Télécharger mon reçu PDF
+      </button>
+      <button type="button" onclick="closeOrderModal()" class="w-full py-3 px-4 rounded-xl bg-green-700 text-white font-bold text-sm hover:bg-green-800 transition">
+        Retour à la boutique
+      </button>
+    </div>
+  </div>
 </div>
 <div id="toast-notification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl">
 Merci pour votre inscription à notre newsletter !
@@ -973,144 +976,216 @@ const icon = document.getElementById(`icon-${id}`);
 if (section) section.classList.toggle('hidden');
 if (icon) icon.classList.toggle('rotate-45');
 }
+let lastOrderForReceipt = null;
+
 async function handleOrderSubmit(event) {
-event.preventDefault();
+  event.preventDefault();
 
-const readyCheck = document.getElementById('readyCheck');
-if (!readyCheck.checked) {
-  const errorEl = document.getElementById('readyCheckError');
-  errorEl.classList.remove('hidden');
-  readyCheck.focus();
-  return;
-}
+  const readyCheck = document.getElementById('readyCheck');
+  if (!readyCheck.checked) {
+    const errorEl = document.getElementById('readyCheckError');
+    errorEl.classList.remove('hidden');
+    readyCheck.focus();
+    return;
+  }
 
-const form = document.getElementById('cod-form');
-const submitButton = form.querySelector('button[type="submit"]');
-const submitLabel = submitButton.innerHTML;
-const fullName = document.getElementById('fullName').value.trim();
-const whatsapp = document.getElementById('whatsapp').value.trim();
-const city = document.getElementById('city').value.trim();
-const quartier = document.getElementById('quartier').value.trim();
-const isExpedition = document.getElementById('mode-expedition').checked;
-const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
-const subtotal = cart.reduce((sum,item)=>sum + productModels[item.index].price * item.qty,0);
-const modelsSummaryList = cart.map(item => `${item.qty}x ${productModels[item.index].name} (${currentVariantName(productModels[item.index],item.imageIndex || 0)})`).join(', ');
-const modelsWhatsAppLines = cart.map(item => `• ${item.qty} x ${productModels[item.index].name} — ${currentVariantName(productModels[item.index],item.imageIndex || 0)} — ${formatFCFA(productModels[item.index].price * item.qty)}`).join('\n');
-const subtotalFormatted = formatFCFA(subtotal);
-const deliveryText = isExpedition
-  ? 'Expédition hors Ouagadougou (frais à confirmer selon la ville)'
-  : 'Livraison gratuite à Ouagadougou';
-const totalPriceFormatted = isExpedition
-  ? `${subtotalFormatted} + frais d’expédition à confirmer`
-  : subtotalFormatted;
-const fullAddress = `${city} - ${quartier}`;
-const reference = 'IA-' + Date.now().toString().slice(-8);
-const businessPhone = '22671506089';
+  const form = document.getElementById('cod-form');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const submitLabel = submitButton.innerHTML;
+  const fullName = document.getElementById('fullName').value.trim();
+  const whatsapp = document.getElementById('whatsapp').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const quartier = document.getElementById('quartier').value.trim();
+  const isExpedition = document.getElementById('mode-expedition').checked;
+  const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+  const subtotal = cart.reduce((sum, item) => sum + productModels[item.index].price * item.qty, 0);
+  const modelsSummaryList = cart.map(item =>
+    `${item.qty}x ${productModels[item.index].name} (${currentVariantName(productModels[item.index], item.imageIndex || 0)})`
+  ).join(', ');
+  const reference = 'IA-' + Date.now().toString().slice(-8);
+  const deliveryText = isExpedition
+    ? 'Expédition hors Ouagadougou (frais à confirmer selon la ville)'
+    : 'Livraison gratuite à Ouagadougou';
 
-// Préparer le message avant l'appel réseau afin que WhatsApp puisse s'ouvrir même
-// si Supabase rencontre une erreur ou si le réseau est lent.
-const message =
-`🛍️ *NOUVELLE COMMANDE — IBRAHIM ACCESSOIRES*\n` +
-`━━━━━━━━━━━━━━━━━━\n` +
-`🧾 *Référence :* ${reference}\n` +
-`⌚ *Produit :* Montres Ibrahim Accessoires\n` +
-`🎨 *Modèle(s) et quantité :*\n${modelsWhatsAppLines}\n` +
-`━━━━━━━━━━━━━━━━━━\n` +
-`💰 *Sous-total :* ${subtotalFormatted}\n` +
-`🚚 *Livraison :* ${deliveryText}\n` +
-`💵 *TOTAL :* ${totalPriceFormatted}\n` +
-`━━━━━━━━━━━━━━━━━━\n` +
-`👤 *Nom du client :* ${fullName}\n` +
-`📞 *Téléphone / WhatsApp :* ${whatsapp}\n` +
-`📍 *Ville :* ${city}\n` +
-`🏠 *Quartier :* ${quartier}\n` +
-`💳 *Paiement :* À la livraison\n\n` +
-`Merci de confirmer cette commande.`;
-const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`;
-document.getElementById('modal-wa-redirect').href = whatsappUrl;
+  const orderItems = cart.map(item => ({
+    name: productModels[item.index].name,
+    model: productModels[item.index].name,
+    color: currentVariantName(productModels[item.index], item.imageIndex || 0),
+    image: modelImage(productModels[item.index], item.imageIndex || 0),
+    quantity: item.qty,
+    unit_price: productModels[item.index].price,
+    subtotal: productModels[item.index].price * item.qty
+  }));
 
-// Ouvrir WhatsApp immédiatement, sans attendre Supabase.
-// L'ouverture se fait directement pendant le clic pour éviter le blocage des pop-ups.
-let whatsappWindow = null;
-try {
-  whatsappWindow = window.open(whatsappUrl, '_blank');
-} catch (e) {
-  console.warn('Ouverture WhatsApp :', e);
-}
-if (!whatsappWindow) {
-  // Si le navigateur bloque le nouvel onglet, ouvrir WhatsApp dans l'onglet actuel.
-  window.location.href = whatsappUrl;
-}
+  const orderRecord = {
+    reference,
+    customer_name: fullName,
+    whatsapp,
+    city,
+    district: quartier,
+    shipping_mode: isExpedition ? 'expedition' : 'livraison',
+    shipping_label: deliveryText,
+    delivery_fee: null,
+    subtotal,
+    total: subtotal,
+    quantity: totalQty,
+    items: orderItems,
+    status: 'À confirmer',
+    source: 'storefront',
+    created_at: new Date().toISOString()
+  };
 
-// Enregistrer la commande en arrière-plan : une erreur Supabase ne bloque jamais WhatsApp.
-void (async () => {
+  submitButton.disabled = true;
+  submitButton.classList.add('opacity-60', 'cursor-wait');
+  submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Enregistrement en cours...</span>';
+
   try {
-    const orderItems = cart.map(item => ({
-      name: productModels[item.index].name,
-      model: productModels[item.index].name,
-      color: currentVariantName(productModels[item.index], item.imageIndex || 0),
-      image: modelImage(productModels[item.index], item.imageIndex || 0),
-      quantity: item.qty,
-      unit_price: productModels[item.index].price,
-      subtotal: productModels[item.index].price * item.qty
-    }));
+    if (!window.supabaseClient) {
+      throw new Error('Connexion à la base de données indisponible. Réessayez dans quelques instants.');
+    }
 
-    if (!window.supabaseClient) throw new Error('Connexion à la base de données indisponible.');
     const { error } = await window.supabaseClient
       .from('orders')
-      .insert([{
-        reference,
-        customer_name: fullName,
-        whatsapp,
-        city,
-        district: quartier,
-        shipping_mode: isExpedition ? 'expedition' : 'livraison',
-        shipping_label: deliveryText,
-        delivery_fee: null,
-        subtotal,
-        total: subtotal,
-        quantity: totalQty,
-        items: orderItems,
-        status: 'À confirmer',
-        source: 'storefront'
-      }]);
+      .insert([orderRecord]);
 
     if (error) throw error;
-    console.log('Commande enregistrée dans le tableau de bord :', reference);
+
+    let emailSent = false;
+    try {
+      const { data, error: functionError } = await window.supabaseClient.functions.invoke('notify-order', {
+        body: { order: orderRecord }
+      });
+      if (functionError) throw functionError;
+      if (data?.success !== true) throw new Error(data?.error || 'La notification e-mail n’a pas été confirmée.');
+      emailSent = true;
+    } catch (err) {
+      console.error('Commande enregistrée, mais notification e-mail non envoyée :', err);
+    }
+
+    lastOrderForReceipt = {
+      ...orderRecord,
+      emailSent,
+      totalDisplay: isExpedition
+        ? `${formatFCFA(subtotal)} + frais d’expédition à confirmer`
+        : formatFCFA(subtotal),
+      deliveryDisplay: `${city} - ${quartier} (${isExpedition ? 'Expédition' : 'Livraison'})`
+    };
+
+    document.getElementById('modal-customer-name').textContent = fullName;
+    document.getElementById('modal-reference').textContent = reference;
+    document.getElementById('modal-qty-text').textContent = totalQty > 1 ? `${totalQty} montres` : '1 montre';
+    document.getElementById('modal-model-text').textContent = modelsSummaryList;
+    document.getElementById('modal-total-text').textContent = lastOrderForReceipt.totalDisplay;
+    document.getElementById('modal-whatsapp').textContent = whatsapp;
+    document.getElementById('modal-city').textContent = lastOrderForReceipt.deliveryDisplay;
+
+    const emailStatus = document.getElementById('order-email-status');
+    emailStatus.textContent = emailSent
+      ? 'Votre commande est enregistrée et la notification a été envoyée à notre équipe.'
+      : 'Votre commande est bien enregistrée. La notification e-mail rencontre un problème, mais notre équipe peut consulter la commande dans le tableau de bord.';
+
+    const modal = document.getElementById('order-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+
+    form.reset();
+    toggleShippingOption('livraison');
+    document.getElementById('readyCheck').checked = false;
+    onReadyCheckChange();
+    hasUsedAddToCart = false;
+    cart = [{ index: currentModelIndex, imageIndex: 0, qty: 1 }];
+    document.getElementById('mini-cart-bar').classList.add('hidden');
+    renderCart();
+
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'Purchase', {
+        content_name: modelsSummaryList,
+        content_type: 'product',
+        value: subtotal,
+        currency: 'XOF'
+      });
+    }
   } catch (error) {
-    console.error('Commande envoyée sur WhatsApp, mais non enregistrée dans Supabase :', error);
+    console.error('Échec de l’enregistrement de la commande :', error);
+    alert('Nous n’avons pas pu enregistrer votre commande. Aucune confirmation n’a été faite. Vérifiez votre connexion puis réessayez.');
+  } finally {
+    submitButton.disabled = false;
+    submitButton.classList.remove('opacity-60', 'cursor-wait');
+    submitButton.innerHTML = submitLabel;
   }
-})();
+}
 
-// Préparer le récapitulatif affiché sur la boutique.
-document.getElementById('modal-customer-name').textContent = fullName;
-document.getElementById('modal-qty-text').textContent = totalQty > 1 ? `${totalQty} montres` : '1 montre';
-document.getElementById('modal-model-text').textContent = modelsSummaryList;
-document.getElementById('modal-total-text').textContent = totalPriceFormatted;
-document.getElementById('modal-whatsapp').textContent = whatsapp;
-document.getElementById('modal-city').textContent = `${fullAddress} (${isExpedition ? 'Expédition' : 'Livraison'})`;
-const modal = document.getElementById('order-modal');
-modal.classList.remove('hidden');
-modal.classList.add('flex');
+function downloadOrderReceipt() {
+  if (!lastOrderForReceipt) {
+    alert('Aucun reçu disponible pour le moment.');
+    return;
+  }
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('Le générateur PDF ne s’est pas chargé. Vérifiez votre connexion Internet puis réessayez.');
+    return;
+  }
 
-form.reset();
-toggleShippingOption('livraison');
-document.getElementById('readyCheck').checked = false;
-onReadyCheckChange();
-hasUsedAddToCart = false;
-cart = [{ index: currentModelIndex, qty: 1 }];
-document.getElementById('mini-cart-bar').classList.add('hidden');
-renderCart();
+  const order = lastOrderForReceipt;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  let y = 20;
 
-submitButton.disabled = false;
-submitButton.classList.remove('opacity-60', 'cursor-wait');
-submitButton.innerHTML = submitLabel;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('IBRAHIM ACCESSOIRES', 20, y);
+  y += 9;
+  doc.setFontSize(14);
+  doc.text('RECU DE COMMANDE', 20, y);
+  y += 9;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text(`Reference : ${order.reference}`, 20, y); y += 6;
+  doc.text(`Date : ${new Date(order.created_at).toLocaleString('fr-FR')}`, 20, y); y += 9;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('CLIENT', 20, y); y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Nom : ${order.customer_name}`, 20, y); y += 6;
+  doc.text(`Telephone : ${order.whatsapp}`, 20, y); y += 6;
+  doc.text(`Adresse : ${order.city} - ${order.district}`, 20, y); y += 9;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('ARTICLES', 20, y); y += 6;
+  doc.setFont('helvetica', 'normal');
+  order.items.forEach(item => {
+    const itemLine = `${item.quantity} x ${item.model} - ${item.color}`;
+    const priceLine = `${Number(item.subtotal).toLocaleString('fr-FR')} FCFA`;
+    const wrapped = doc.splitTextToSize(itemLine, 125);
+    doc.text(wrapped, 20, y);
+    y += wrapped.length * 5;
+    doc.text(priceLine, 190, y - 5, { align: 'right' });
+    y += 3;
+  });
+
+  y += 3;
+  doc.setDrawColor(210);
+  doc.line(20, y, 190, y);
+  y += 8;
+  doc.text(`Sous-total : ${Number(order.subtotal).toLocaleString('fr-FR')} FCFA`, 20, y); y += 7;
+  doc.text(`Livraison : ${order.shipping_label}`, 20, y); y += 7;
+  doc.setFont('helvetica', 'bold');
+  const totalLines = doc.splitTextToSize(`Total a payer : ${order.totalDisplay}`, 165);
+  doc.text(totalLines, 20, y);
+  y += totalLines.length * 6 + 5;
+  doc.setFont('helvetica', 'normal');
+  doc.text('Paiement : en especes a la livraison', 20, y); y += 9;
+  doc.text('Merci pour votre confiance !', 20, y);
+
+  doc.save(`Recu-${order.reference}.pdf`);
 }
 
 function closeOrderModal() {
 const modal = document.getElementById('order-modal');
 modal.classList.add('hidden');
 modal.classList.remove('flex');
+document.body.style.overflow = '';
 }
 // Initialisation du compteur et progression pendant le défilement.
 updateVisitorCounter();
